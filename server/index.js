@@ -10,6 +10,8 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/profile', require('./routes/profile'));
+app.use('/api/matches', require('./routes/match'));
+app.use('/api/connections', require('./routes/connection'));
 
 const PORT = process.env.PORT || 5000;
 
