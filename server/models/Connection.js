@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const connectionSchema = new mongoose.Schema(
@@ -19,6 +18,11 @@ const connectionSchema = new mongoose.Schema(
       type: String,
       enum: ['pending', 'accepted', 'rejected'],
       default: 'pending'
+    },
+
+    sessionTime: {
+      type: Date,
+      default: null
     }
   },
   { timestamps: true }
