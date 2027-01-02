@@ -346,3 +346,17 @@ Potential areas for future improvement include:
 ---
 
 **LearnLoop — Learn Together. Grow Together.**
+## Screenshots
+
+### Login Page
+![LearnLoop Login](screenshots/login.png)
+
+### Dashboard
+![LearnLoop Dashboard](screenshots/dashboard.png)
+
+### Mentors
+![LearnLoop Mentors](screenshots/mentors.png)
+
+### Progress Tracking
+![LearnLoop Progress](screenshots/progress.png)
+
