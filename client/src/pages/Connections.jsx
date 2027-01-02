@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 
 function getInitials(name = '') {
-  return name
+  return String(name)
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -26,13 +26,17 @@ export default function Connections({ onOpenChat }) {
 
       setData({
         myId: me._id,
-        requests: received.requests,
-        connections: accepted.connections,
+        requests: (received.requests || []).filter(
+          (r) => r?.sender
+        ),
+        connections: (accepted.connections || []).filter(
+          (c) => c?.sender && c?.receiver
+        ),
       });
 
       setNote('');
     } catch (err) {
-      setNote(err.message);
+      setNote(err.message || 'Unable to load connections.');
     }
   }
 
@@ -43,6 +47,7 @@ export default function Connections({ onOpenChat }) {
   async function respond(id, status) {
     try {
       setProcessing(id);
+
       await api(`/connections/${id}/respond`, 'PATCH', { status });
 
       setNote(
@@ -53,7 +58,7 @@ export default function Connections({ onOpenChat }) {
 
       await load();
     } catch (err) {
-      setNote(err.message);
+      setNote(err.message || 'Unable to update request.');
     } finally {
       setProcessing('');
     }
@@ -121,79 +126,85 @@ export default function Connections({ onOpenChat }) {
         ) : (
           <div className="ll-connections-grid">
 
-            {data.requests.map((r) => (
-              <article className="ll-person-card" key={r._id}>
+            {data.requests.map((r) => {
+              const senderName = r.sender?.name || 'Unknown user';
 
-                <div className="ll-person-card-top">
-                  <div className="ll-person-avatar">
-                    {getInitials(r.sender.name)}
+              return (
+                <article className="ll-person-card" key={r._id}>
+
+                  <div className="ll-person-card-top">
+                    <div className="ll-person-avatar">
+                      {getInitials(senderName)}
+                    </div>
+
+                    <span className="ll-pending-badge">
+                      Pending
+                    </span>
                   </div>
 
-                  <span className="ll-pending-badge">
-                    Pending
-                  </span>
-                </div>
+                  <h3>{senderName}</h3>
 
-                <h3>{r.sender.name}</h3>
+                  <div className="ll-person-skills">
+                    <span className="ll-skill-label">
+                      Can teach
+                    </span>
 
-                <div className="ll-person-skills">
-                  <span className="ll-skill-label">
-                    Can teach
-                  </span>
-
-                  <div className="ll-skill-tags">
-                    {r.sender.skillsToTeach?.length ? (
-                      r.sender.skillsToTeach.map((skill, index) => (
-                        <span key={`${skill}-${index}`}>
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <small>Not specified</small>
-                    )}
+                    <div className="ll-skill-tags">
+                      {r.sender.skillsToTeach?.length ? (
+                        r.sender.skillsToTeach.map((skill, index) => (
+                          <span key={`${skill}-${index}`}>
+                            {skill}
+                          </span>
+                        ))
+                      ) : (
+                        <small>Not specified</small>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="ll-person-skills">
-                  <span className="ll-skill-label">
-                    Wants to learn
-                  </span>
+                  <div className="ll-person-skills">
+                    <span className="ll-skill-label">
+                      Wants to learn
+                    </span>
 
-                  <div className="ll-skill-tags ll-learn-tags">
-                    {r.sender.skillsToLearn?.length ? (
-                      r.sender.skillsToLearn.map((skill, index) => (
-                        <span key={`${skill}-${index}`}>
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <small>Not specified</small>
-                    )}
+                    <div className="ll-skill-tags ll-learn-tags">
+                      {r.sender.skillsToLearn?.length ? (
+                        r.sender.skillsToLearn.map((skill, index) => (
+                          <span key={`${skill}-${index}`}>
+                            {skill}
+                          </span>
+                        ))
+                      ) : (
+                        <small>Not specified</small>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <div className="ll-request-actions">
-                  <button
-                    type="button"
-                    className="ll-accept-button"
-                    disabled={processing === r._id}
-                    onClick={() => respond(r._id, 'accepted')}
-                  >
-                    {processing === r._id ? 'Please wait...' : '✓ Accept'}
-                  </button>
+                  <div className="ll-request-actions">
+                    <button
+                      type="button"
+                      className="ll-accept-button"
+                      disabled={processing === r._id}
+                      onClick={() => respond(r._id, 'accepted')}
+                    >
+                      {processing === r._id
+                        ? 'Please wait...'
+                        : '✓ Accept'}
+                    </button>
 
-                  <button
-                    type="button"
-                    className="ll-reject-button"
-                    disabled={processing === r._id}
-                    onClick={() => respond(r._id, 'rejected')}
-                  >
-                    Reject
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      className="ll-reject-button"
+                      disabled={processing === r._id}
+                      onClick={() => respond(r._id, 'rejected')}
+                    >
+                      Reject
+                    </button>
+                  </div>
 
-              </article>
-            ))}
+                </article>
+              );
+            })}
 
           </div>
         )}
@@ -229,16 +240,21 @@ export default function Connections({ onOpenChat }) {
 
             {data.connections.map((c) => {
               const other =
-                c.sender._id === data.myId
+                String(c.sender._id) === String(data.myId)
                   ? c.receiver
                   : c.sender;
 
+              const otherName = other?.name || 'Unknown user';
+
               return (
-                <article className="ll-person-card ll-connected-card" key={c._id}>
+                <article
+                  className="ll-person-card ll-connected-card"
+                  key={c._id}
+                >
 
                   <div className="ll-person-card-top">
                     <div className="ll-person-avatar ll-connected-avatar">
-                      {getInitials(other.name)}
+                      {getInitials(otherName)}
                     </div>
 
                     <span className="ll-connected-badge">
@@ -247,10 +263,10 @@ export default function Connections({ onOpenChat }) {
                     </span>
                   </div>
 
-                  <h3>{other.name}</h3>
+                  <h3>{otherName}</h3>
 
                   <p className="ll-person-email">
-                    ✉ {other.email}
+                    ✉ {other?.email || 'Email unavailable'}
                   </p>
 
                   <div className="ll-connected-footer">
