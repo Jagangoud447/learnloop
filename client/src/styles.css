@@ -1499,6 +1499,8 @@ body {
   background: linear-gradient(135deg, #A77B58, #765039);
   border-color: #D9C4AA;
   color: white;
+  margin: 0;
+  padding: 0;
 }
 
 /* Page heading */
@@ -3047,11 +3049,11 @@ textarea::placeholder {
   }
 }
 
-@media (max-width: 650px) {
-  .ll-connections-overview,
-  .ll-connections-grid {
-    grid-template-columns: 1fr;
-  }
+  @media (max-width: 650px) {
+    .ll-connections-overview,
+    .ll-connections-grid {
+      grid-template-columns: 1fr;
+    }
 
   .ll-connection-section-heading {
     align-items: flex-start;
