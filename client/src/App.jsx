@@ -160,8 +160,6 @@ export default function App() {
         <header className="ll-topbar">
 
           <div className="ll-breadcrumb">
-            <span>Workspace</span>
-            <span className="ll-breadcrumb-divider">/</span>
             <strong>
               {tab === 'Chat' ? 'Chat' : tab}
             </strong>
