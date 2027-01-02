@@ -1,15 +1,18 @@
+
 const dns = require('dns');
 const mongoose = require('mongoose');
 
-// Use the working Windows DNS server
-dns.setServers(['10.27.126.16']);
+// Use custom DNS only on Windows
+if (process.platform === 'win32') {
+    dns.setServers(['10.27.126.16']);
+}
 
 async function connectDB() {
     try {
         console.log('Connecting to MongoDB Atlas...');
 
         await mongoose.connect(process.env.MONGODB_URI, {
-            serverSelectionTimeoutMS: 10000
+            serverSelectionTimeoutMS: 30000
         });
 
         console.log('MongoDB connected successfully!');
